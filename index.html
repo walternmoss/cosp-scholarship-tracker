@@ -359,40 +359,51 @@
   }
 
   function toggleDiscussion(slug, title) {
-    const box = document.getElementById(`disc-${slug}`);
-    if (!box) return;
-    const isOpen = box.classList.toggle("open");
+    const targetBox = document.getElementById(`disc-${slug}`);
+    if (!targetBox) return;
 
-    if (isOpen && !box.dataset.loaded) {
-      box.dataset.loaded = "true";
-      if (!GISCUS_CONFIG.enabled) {
-        box.innerHTML = `
-          <div class="giscus-placeholder">
-            <strong>Discussion Thread: "${escapeHtml(title)}"</strong><br/>
-            GitHub Discussions (Giscus) is ready to connect. Enable Discussions on your GitHub repository, paste your <code>repoId</code> and <code>categoryId</code> into <code>GISCUS_CONFIG</code> inside <code>index.html</code>, and set <code>enabled: true</code>.
-          </div>`;
-        return;
-      }
+    const wasOpen = targetBox.classList.contains("open");
 
-      const script = document.createElement("script");
-      script.src = "https://giscus.app/client.js";
-      script.setAttribute("data-repo", GISCUS_CONFIG.repo);
-      script.setAttribute("data-repo-id", GISCUS_CONFIG.repoId);
-      script.setAttribute("data-category", GISCUS_CONFIG.category);
-      script.setAttribute("data-category-id", GISCUS_CONFIG.categoryId);
-      script.setAttribute("data-mapping", "specific");
-      script.setAttribute("data-term", `Paper Discussion: ${slug} - ${title.slice(0, 60)}`);
-      script.setAttribute("data-strict", "0");
-      script.setAttribute("data-reactions-enabled", "1");
-      script.setAttribute("data-emit-metadata", "0");
-      script.setAttribute("data-input-position", "top");
-      script.setAttribute("data-theme", "light");
-      script.setAttribute("data-lang", "en");
-      script.crossOrigin = "anonymous";
-      script.async = true;
+    document.querySelectorAll(".discussion-box.open").forEach(box => {
+      box.classList.remove("open");
       box.innerHTML = "";
-      box.appendChild(script);
+    });
+
+    if (wasOpen) return;
+
+    targetBox.classList.add("open");
+
+    if (!GISCUS_CONFIG.enabled) {
+      targetBox.innerHTML = `
+        <div class="giscus-placeholder">
+          <strong>Discussion Thread: "${escapeHtml(title)}"</strong><br/>
+          GitHub Discussions (Giscus) is ready to connect.
+        </div>`;
+      return;
     }
+
+    if (!window.giscusWidgetLoaded) {
+      window.giscusWidgetLoaded = true;
+      const mod = document.createElement("script");
+      mod.type = "module";
+      mod.src = "https://esm.sh/giscus";
+      document.head.appendChild(mod);
+    }
+
+    const widget = document.createElement("giscus-widget");
+    widget.setAttribute("repo", GISCUS_CONFIG.repo);
+    widget.setAttribute("repo-id", GISCUS_CONFIG.repoId);
+    widget.setAttribute("category", GISCUS_CONFIG.category);
+    widget.setAttribute("category-id", GISCUS_CONFIG.categoryId);
+    widget.setAttribute("mapping", "specific");
+    widget.setAttribute("term", `Paper Discussion: ${slug} - ${title.slice(0, 60)}`);
+    widget.setAttribute("strict", "0");
+    widget.setAttribute("reactions-enabled", "1");
+    widget.setAttribute("emit-metadata", "0");
+    widget.setAttribute("input-position", "top");
+    widget.setAttribute("theme", "light");
+    widget.setAttribute("lang", "en");
+    targetBox.appendChild(widget);
   }
 
   function escapeHtml(str) {
