@@ -81,7 +81,7 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
 
     for query in SEARCH_QUERIES:
         filter_str = (
-            f"title_and_abstract.search:{query},"
+            f"title_abstract_keywords.search:{query},"
             f"from_publication_date:{since_date},"
             f"type:article|book|book-chapter"
         )
