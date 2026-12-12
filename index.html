@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College of Stoic Philosophers — Emerging Stoic Scholarship</title>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --ink: #1f2421;
+      --muted: #5c635e;
+      --accent: #7a2e22;
+      --accent-soft: #f4e8e6;
+      --olive: #3b5249;
+      --olive-soft: #e7eeeb;
+      --border: #e2ddd3;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Georgia", "Times New Roman", serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: #1c2220;
+      color: #f7f4ee;
+      padding: 2.5rem 1.5rem 2rem;
+      border-bottom: 4px solid var(--accent);
+    }
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    .subtitle-top {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.75rem;
+      color: #c8b89d;
+      margin-bottom: 0.4rem;
+    }
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: 2rem;
+      font-weight: normal;
+      letter-spacing: 0.01em;
+    }
+    header p {
+      margin: 0;
+      max-width: 740px;
+      color: #d6d2c9;
+      font-size: 1.02rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1.75rem;
+      border-bottom: 1px solid #343d3a;
+    }
+    .tab-btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      color: #c7c3b9;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #ffffff; }
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: #d9826c;
+    }
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin: 1.5rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .oa-toggle {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      user-select: none;
+      color: var(--ink);
+    }
+    .tag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .tag-label {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 0.25rem;
+    }
+    .tag-pill {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.8rem;
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tag-pill:hover { border-color: var(--olive); }
+    .tag-pill.active {
+      background: var(--olive);
+      color: #ffffff;
+      border-color: var(--olive);
+    }
+    .status-bar {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .card-meta {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .badge-oa {
+      background: var(--olive-soft);
+      color: var(--olive);
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+    .card h2 {
+      margin: 0 0 0.4rem;
+      font-size: 1.24rem;
+      line-height: 1.35;
+    }
+    .card h2 a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .card h2 a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .authors {
+      font-style: italic;
+      color: #3d4340;
+      font-size: 0.94rem;
+      margin-bottom: 0.75rem;
+    }
+    .abstract {
+      font-size: 0.95rem;
+      color: #2c312e;
+      margin-bottom: 0.9rem;
+    }
+    .curator-note {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 0.9rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.9rem;
+      border-radius: 0 4px 4px 0;
+    }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #f0ece3;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .mini-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.75rem;
+      background: #f2efe9;
+      color: #484e4a;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.6rem;
+    }
+    .btn {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 5px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn:hover { background: #f4f1ea; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: #632319; }
+    .discussion-box {
+      margin-top: 1.1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+    .discussion-box.open { display: block; }
+    .giscus-placeholder {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.85rem;
+      background: #f8f6f1;
+      border: 1px solid var(--border);
+      padding: 1rem;
+      border-radius: 6px;
+      color: var(--muted);
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="subtitle-top">College of Stoic Philosophers &bull; Research &amp; Practice</div>
+    <h1>Emerging Traditional Stoic Scholarship</h1>
+    <p>Tracking contemporary academic work on Traditional Stoicism, ancient texts, cosmic theology, and Stoicism as an integrated lived philosophy in the modern world.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-view="curated">Curated Reading Room</button>
+      <button class="tab-btn" data-view="raw">Automated Discovery Feed (Raw Dump)</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="controls">
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search titles, authors, abstracts, or venues..." />
+      <label class="oa-toggle">
+        <input type="checkbox" id="oaOnlyCheckbox" />
+        Open Access Full Text Only
+      </label>
+    </div>
+    <div class="tag-bar" id="tagBar">
+      <span class="tag-label">Topics:</span>
+      <button class="tag-pill active" data-tag="ALL">All Topics</button>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <span id="resultCount">Loading publications...</span>
+    <span id="viewDescription">Showing editorially vetted scholarship</span>
+  </div>
+
+  <div id="publicationsList"></div>
+</main>
+
+<footer>
+  Automated metadata via OpenAlex &bull; Hosted on GitHub Pages &bull; Discussion threads powered by Giscus
+</footer>
+
+<script>
+  const GISCUS_CONFIG = {
+    enabled: false,
+    repo: "YOUR_GITHUB_ORG_OR_USER/cosp-scholarship-tracker",
+    repoId: "YOUR_REPO_ID",
+    category: "Announcements",
+    categoryId: "YOUR_CATEGORY_ID"
+  };
+
+  let currentView = "curated";
+  let selectedTag = "ALL";
+  let searchQuery = "";
+  let oaOnly = false;
+  let datasets = { curated: [], raw: [] };
+
+  async function init() {
+    try {
+      const [curatedRes, rawRes] = await Promise.all([
+        fetch("data/curated_publications.json"),
+        fetch("data/raw_publications.json")
+      ]);
+      datasets.curated = curatedRes.ok ? await curatedRes.json() : [];
+      datasets.raw = rawRes.ok ? await rawRes.json() : [];
+    } catch (err) {
+      console.error("Failed to load JSON data:", err);
+    }
+    buildTagBar();
+    render();
+  }
+
+  function buildTagBar() {
+    const tagBar = document.getElementById("tagBar");
+    const activeData = datasets[currentView] || [];
+    const tagSet = new Set();
+    activeData.forEach(item => (item.tags || []).forEach(t => tagSet.add(t)));
+
+    tagBar.innerHTML = `<span class="tag-label">Topics:</span>
+      <button class="tag-pill ${selectedTag === 'ALL' ? 'active' : ''}" data-tag="ALL">All Topics</button>`;
+
+    Array.from(tagSet).sort().forEach(tag => {
+      const btn = document.createElement("button");
+      btn.className = `tag-pill ${selectedTag === tag ? 'active' : ''}`;
+      btn.dataset.tag = tag;
+      btn.textContent = tag;
+      tagBar.appendChild(btn);
+    });
+
+    tagBar.querySelectorAll(".tag-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedTag = btn.dataset.tag;
+        buildTagBar();
+        render();
+      });
+    });
+  }
+
+  function toggleDiscussion(slug, title) {
+    const box = document.getElementById(`disc-${slug}`);
+    if (!box) return;
+    const isOpen = box.classList.toggle("open");
+
+    if (isOpen && !box.dataset.loaded) {
+      box.dataset.loaded = "true";
+      if (!GISCUS_CONFIG.enabled) {
+        box.innerHTML = `
+          <div class="giscus-placeholder">
+            <strong>Discussion Thread: "${escapeHtml(title)}"</strong><br/>
+            GitHub Discussions (Giscus) is ready to connect. Enable Discussions on your GitHub repository, paste your <code>repoId</code> and <code>categoryId</code> into <code>GISCUS_CONFIG</code> inside <code>index.html</code>, and set <code>enabled: true</code>.
+          </div>`;
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.setAttribute("data-repo", GISCUS_CONFIG.repo);
+      script.setAttribute("data-repo-id", GISCUS_CONFIG.repoId);
+      script.setAttribute("data-category", GISCUS_CONFIG.category);
+      script.setAttribute("data-category-id", GISCUS_CONFIG.categoryId);
+      script.setAttribute("data-mapping", "specific");
+      script.setAttribute("data-term", `Paper Discussion: ${slug} - ${title.slice(0, 60)}`);
+      script.setAttribute("data-strict", "0");
+      script.setAttribute("data-reactions-enabled", "1");
+      script.setAttribute("data-emit-metadata", "0");
+      script.setAttribute("data-input-position", "top");
+      script.setAttribute("data-theme", "light");
+      script.setAttribute("data-lang", "en");
+      script.crossOrigin = "anonymous";
+      script.async = true;
+      box.innerHTML = "";
+      box.appendChild(script);
+    }
+  }
+
+  function escapeHtml(str) {
+    return (str || "").replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function render() {
+    const listEl = document.getElementById("publicationsList");
+    const countEl = document.getElementById("resultCount");
+    const descEl = document.getElementById("viewDescription");
+
+    descEl.textContent = currentView === "curated"
+      ? "Showing editorially vetted scholarship aligned with Traditional Stoicism"
+      : "Showing unfiltered automated pulls from OpenAlex";
+
+    const items = (datasets[currentView] || []).filter(item => {
+      if (oaOnly && !item.is_open_access) return false;
+      if (selectedTag !== "ALL" && !(item.tags || []).includes(selectedTag)) return false;
+      if (searchQuery) {
+        const hay = `${item.title} ${(item.authors || []).join(" ")} ${item.venue} ${item.abstract}`.toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    });
+
+    countEl.textContent = `${items.length} publication${items.length === 1 ? "" : "s"} shown`;
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="card"><p>No publications match the current filters.</p></div>`;
+      return;
+    }
+
+    listEl.innerHTML = items.map(item => {
+      const authors = (item.authors && item.authors.length) ? item.authors.join(", ") : "Author unlisted";
+      const oaBadge = item.is_open_access ? `<span class="badge-oa">Open Access</span>` : "";
+      const fullTextBtn = item.full_text_url
+        ? `<a href="${escapeHtml(item.full_text_url)}" target="_blank" rel="noopener" class="btn btn-primary">Read Full Text</a>`
+        : "";
+      const noteBlock = item.curator_note
+        ? `<div class="curator-note"><strong>College Note:</strong> ${escapeHtml(item.curator_note)}</div>`
+        : "";
+      const tagsHtml = (item.tags || []).map(t => `<span class="mini-tag">${escapeHtml(t)}</span>`).join("");
+
+      return `
+        <article class="card">
+          <div class="card-meta">
+            <span>${escapeHtml(item.venue)}</span>
+            <span>&bull;</span>
+            <span>${escapeHtml(item.publication_date || "Date n/a")}</span>
+            ${oaBadge}
+          </div>
+          <h2><a href="${escapeHtml(item.landing_url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a></h2>
+          <div class="authors">${escapeHtml(authors)}</div>
+          ${noteBlock}
+          <div class="abstract">${escapeHtml(item.abstract || "No abstract indexed.")}</div>
+          <div class="card-footer">
+            <div class="card-tags">${tagsHtml}</div>
+            <div class="card-actions">
+              ${fullTextBtn}
+              <a href="${escapeHtml(item.landing_url)}" target="_blank" rel="noopener" class="btn">Publisher / DOI</a>
+              <button class="btn" onclick="toggleDiscussion('${escapeHtml(item.slug)}', '${escapeHtml(item.title).replace(/'/g, "\'")}')">Discuss</button>
+            </div>
+          </div>
+          <div class="discussion-box" id="disc-${escapeHtml(item.slug)}"></div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentView = btn.dataset.view;
+      selectedTag = "ALL";
+      buildTagBar();
+      render();
+    });
+  });
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  document.getElementById("oaOnlyCheckbox").addEventListener("change", e => {
+    oaOnly = e.target.checked;
+    render();
+  });
+
+  init();
+</script>
+</body>
+</html>

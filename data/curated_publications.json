@@ -1,0 +1,44 @@
+[
+  {
+    "id": "https://openalex.org/W4390000001",
+    "slug": "W4390000001",
+    "doi": "https://doi.org/10.1093/example/stoic2026a",
+    "title": "Providence, Cosmic Sympathy, and the Architecture of Traditional Stoic Ethics",
+    "authors": [
+      "Sample Author"
+    ],
+    "publication_date": "2026-11-15",
+    "venue": "Phronesis (Demo Entry)",
+    "is_open_access": true,
+    "full_text_url": "https://doi.org/10.1093/example/stoic2026a",
+    "landing_url": "https://doi.org/10.1093/example/stoic2026a",
+    "abstract": "An examination of how Stoic physics and theology ground ethical duty (kathekon) and living in accordance with nature, contrasting ancient integrated Stoicism with modern secularized adaptations.",
+    "tags": [
+      "Physics & Theology",
+      "Ethics & Psychology"
+    ],
+    "curator_note": "Recommended reading on why Stoic ethics cannot be cleanly severed from cosmic teleology.",
+    "date_discovered": "2026-12-11"
+  },
+  {
+    "id": "https://openalex.org/W4390000002",
+    "slug": "W4390000002",
+    "doi": "https://doi.org/10.1093/example/stoic2026b",
+    "title": "Askesis and Prohairesis: Practicing Epictetan Stoicism as a Lived Philosophy Today",
+    "authors": [
+      "Sample Scholar"
+    ],
+    "publication_date": "2026-10-28",
+    "venue": "Classical Quarterly (Demo Entry)",
+    "is_open_access": true,
+    "full_text_url": "https://doi.org/10.1093/example/stoic2026b",
+    "landing_url": "https://doi.org/10.1093/example/stoic2026b",
+    "abstract": "Explores the daily spiritual exercises (askesis) of Epictetus and Musonius Rufus as concrete pedagogical practices for cultivating moral character in contemporary life.",
+    "tags": [
+      "Modern Lived Practice",
+      "Ancient Texts & Figures"
+    ],
+    "curator_note": "Directly relevant to the College's focus on integrated lived practice.",
+    "date_discovered": "2026-12-11"
+  }
+]

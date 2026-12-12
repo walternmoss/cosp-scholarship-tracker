@@ -1,0 +1,76 @@
+name: Weekly Stoic Scholarship Scan
+
+on:
+  schedule:
+    - cron: '0 13 * * 1'  # Every Monday at 13:00 UTC
+  workflow_dispatch:       # Manual trigger button in GitHub Actions tab
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run scholarship fetcher
+        id: fetch
+        env:
+          LOOKBACK_DAYS: '14'
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: |
+          python scripts/fetch_stoic_scholarship.py | tee fetch_output.txt
+          if grep -q "Added" fetch_output.txt; then
+            echo "new_found=true" >> $GITHUB_OUTPUT
+          else
+            echo "new_found=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit updated JSON
+        if: steps.fetch.outputs.new_found == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/raw_publications.json
+          git commit -m "chore: add newly discovered Stoic scholarship"
+          git push
+
+      - name: Open Curation Alert Issue
+        if: steps.fetch.outputs.new_found == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('data/raw_publications.json', 'utf8'));
+            const today = new Date().toISOString().slice(0, 10);
+            const newest = data.filter(item => item.date_discovered === today);
+
+            if (newest.length === 0) return;
+
+            let body = `### Newly Discovered Stoic Scholarship (${today})\n\n`;
+            body += `Check the boxes next to papers that belong on the **Curated Traditional Stoicism** page, then **Close this issue** to publish them automatically:\n\n`;
+
+            for (const p of newest) {
+              const oaBadge = p.is_open_access ? ` [Full Text OA](${p.full_text_url})` : ' (Abstract/Paywalled)';
+              const tags = (p.tags || []).join(', ');
+              body += `- [ ] [${p.slug}] **${p.title}** — *${p.authors.slice(0, 3).join(', ')}* (${p.venue}, ${p.publication_date}) | Tags: \`${tags}\` | [Link](${p.landing_url})${oaBadge}\n`;
+            }
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Scholarship Alert: ${newest.length} new candidate(s) (${today})`,
+              body: body,
+              labels: ['curation-queue']
+            });
