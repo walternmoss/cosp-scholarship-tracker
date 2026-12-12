@@ -13,26 +13,36 @@ LOOKBACK_DAYS = int(os.getenv("LOOKBACK_DAYS", "90"))
 OPENALEX_API_KEY = os.getenv("OPENALEX_API_KEY", "").strip()
 MAILTO = os.getenv("CONTACT_EMAIL", "admin@collegeofstoicphilosophers.org")
 
-# Targeted Boolean queries for Traditional Stoicism & Lived Philosophy
+# Focused Boolean queries (searched ONLY in title, abstract, and keywords across all disciplines)
 SEARCH_QUERIES = [
-    '("Stoicism" OR "Stoic philosophy") AND ("ethics" OR "physics" OR "logic" OR "virtue" OR "providence")',
-    '("Epictetus" OR "Chrysippus" OR "Musonius Rufus" OR "Cleanthes" OR "Zeno of Citium") AND ("Stoic" OR "Stoicism")',
-    '("prohairesis" OR "hegemonikon" OR "oikeiosis" OR "kathekon" OR "ataraxia") AND ("Stoic" OR "Stoicism")',
-    '("lived philosophy" OR "way of life" OR "spiritual exercises" OR "askesis") AND ("Stoic" OR "Stoicism")',
+    '"Stoicism" OR "Stoic philosophy" OR "Stoic ethics" OR "Stoic physics" OR "Stoic logic"',
+    '"Epictetus" OR "Chrysippus" OR "Musonius Rufus" OR "Cleanthes" OR "Zeno of Citium"',
+    '"prohairesis" OR "hegemonikon" OR "oikeiosis" OR "kathekon" OR "apatheia"',
+    '("Marcus Aurelius" OR "Seneca") AND ("Stoic" OR "Stoicism" OR "virtue" OR "providence" OR "cosmology" OR "askesis")',
 ]
 
-# Filter out non-philosophical false positives
-EXCLUDE_TERMS = re.compile(
-    r"\b(oncology|chemotherapy|tumor|carcinoma|patients|clinical trial|stock market|portfolio|cardiology)\b",
+# Hard gate: Title + Abstract + Keywords MUST contain at least one explicit Stoic anchor
+REQUIRED_STOIC_ANCHOR = re.compile(
+    r"\b(stoic|stoicism|stoics|epictetus|epictetan|chrysippus|musonius|cleanthes|"
+    r"zeno of citium|prohairesis|hegemonikon|oikeiosis|kathekon|apatheia|ataraxia|"
+    r"enchiridion|marcus aurelius|seneca)\b",
     re.IGNORECASE,
 )
 
-# Rule-based preliminary tagger
+# Exclude obvious false positives (e.g., clinical/biomedical or pop-media noise)
+EXCLUDE_TERMS = re.compile(
+    r"\b(oncology|chemotherapy|tumor|carcinoma|patients|clinical trial|stock market|"
+    r"portfolio|cardiology|dracula|vampire|superhero)\b",
+    re.IGNORECASE,
+)
+
+# Cross-disciplinary rule-based tagger
 TAG_RULES = {
-    "Physics & Theology": r"\b(providence|cosmos|cosmology|theology|pneuma|fate|determinism|divine|zeus|nature|logos)\b",
+    "Physics & Cosmology": r"\b(providence|cosmos|cosmology|theology|pneuma|fate|determinism|divine|zeus|logos|physics|quantum|entropy|time)\b",
     "Ancient Texts & Figures": r"\b(epictetus|seneca|marcus aurelius|musonius|chrysippus|zeno|cleanthes|hierocles|discourses|enchiridion)\b",
-    "Modern Lived Practice": r"\b(lived philosophy|way of life|modern|contemporary|practice|askesis|spiritual exercises|hadot|foucault)\b",
-    "Ethics & Psychology": r"\b(virtue|prohairesis|hegemonikon|oikeiosis|passions|emotions|eudaimonia|indifferents)\b",
+    "Modern Lived Practice": r"\b(lived philosophy|way of life|askesis|spiritual exercises|hadot|modern stoicism|contemporary stoicism|daily practice)\b",
+    "Ethics & Psychology": r"\b(virtue|prohairesis|hegemonikon|oikeiosis|passions|emotions|eudaimonia|indifferents|kathekon|psychology|cognition|resilience|well-being)\b",
+    "Arts, Music & Literature": r"\b(music|musical|composition|art|visual art|painting|sculpture|aesthetics|literature|literary|poetry|drama|theatre|theater|film|reception)\b",
 }
 
 
@@ -71,16 +81,20 @@ def save_json(path: str, data: list[dict]) -> None:
 
 
 def fetch_openalex_works(since_date: str) -> list[dict]:
-    """Queries OpenAlex for recent scholarship across defined search strings."""
+    """Queries OpenAlex across titles, abstracts, and keywords across all academic domains."""
     base_url = "https://api.openalex.org/works"
     headers = {"User-Agent": f"CoSP-Literature-Tracker/1.0 (mailto:{MAILTO})"}
     seen_ids = set()
     results = []
 
     for query in SEARCH_QUERIES:
+        filter_str = (
+            f"title_abstract_keywords.search:{query},"
+            f"from_publication_date:{since_date},"
+            f"type:article|book|book-chapter"
+        )
         params = {
-            "search": query,
-            "filter": f"from_publication_date:{since_date},type:article|book|book-chapter",
+            "filter": filter_str,
             "sort": "publication_date:desc",
             "per-page": 50,
         }
@@ -99,7 +113,14 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
 
             title = work.get("title") or "Untitled"
             abstract = reconstruct_abstract(work.get("abstract_inverted_index"))
-            combined_text = f"{title} {abstract}"
+            keywords = " ".join(
+                kw.get("display_name", "") for kw in (work.get("keywords") or [])
+            )
+            combined_text = f"{title} {abstract} {keywords}"
+
+            # Enforce hard Stoic relevance gate on title + abstract + keywords
+            if not REQUIRED_STOIC_ANCHOR.search(combined_text):
+                continue
 
             if EXCLUDE_TERMS.search(combined_text):
                 continue
