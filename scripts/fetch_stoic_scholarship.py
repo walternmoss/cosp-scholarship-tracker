@@ -4,16 +4,12 @@ import re
 from datetime import datetime, timedelta, timezone
 import requests
 
-# Paths relative to repository root
 RAW_FILE = os.path.join("data", "raw_publications.json")
-CURATED_FILE = os.path.join("data", "curated_publications.json")
-
-# Configuration
 LOOKBACK_DAYS = int(os.getenv("LOOKBACK_DAYS", "90"))
 OPENALEX_API_KEY = os.getenv("OPENALEX_API_KEY", "").strip()
 MAILTO = os.getenv("CONTACT_EMAIL", "admin@collegeofstoicphilosophers.org")
 
-# Focused Boolean queries (searched ONLY in title, abstract, and keywords across all disciplines)
+# Focused queries searched ONLY in title & abstract
 SEARCH_QUERIES = [
     '"Stoicism" OR "Stoic philosophy" OR "Stoic ethics" OR "Stoic physics" OR "Stoic logic"',
     '"Epictetus" OR "Chrysippus" OR "Musonius Rufus" OR "Cleanthes" OR "Zeno of Citium"',
@@ -21,22 +17,21 @@ SEARCH_QUERIES = [
     '("Marcus Aurelius" OR "Seneca") AND ("Stoic" OR "Stoicism" OR "virtue" OR "providence" OR "cosmology" OR "askesis")',
 ]
 
-# Hard gate: Title + Abstract + Keywords MUST contain at least one explicit Stoic anchor
+# Hard gate checked ONLY against Title + Abstract (never noisy auto-keywords)
 REQUIRED_STOIC_ANCHOR = re.compile(
     r"\b(stoic|stoicism|stoics|epictetus|epictetan|chrysippus|musonius|cleanthes|"
-    r"zeno of citium|prohairesis|hegemonikon|oikeiosis|kathekon|apatheia|ataraxia|"
-    r"enchiridion|marcus aurelius|seneca)\b",
+    r"zeno of citium|prohairesis|hegemonikon|oikeiosis|kathekon|apatheia|ataraxia|enchiridion)\b",
     re.IGNORECASE,
 )
 
-# Exclude obvious false positives (e.g., clinical/biomedical or pop-media noise)
+# Exclude clinical, biomedical, and pop-media noise while keeping psychology, physics, music & art
 EXCLUDE_TERMS = re.compile(
     r"\b(oncology|chemotherapy|tumor|carcinoma|patients|clinical trial|stock market|"
-    r"portfolio|cardiology|dracula|vampire|superhero)\b",
+    r"portfolio|cardiology|dental|dentist|dentists|hospital|hospitals|nursing|surgery|"
+    r"medical journal|dracula|vampire|superhero|seneca valley)\b",
     re.IGNORECASE,
 )
 
-# Cross-disciplinary rule-based tagger
 TAG_RULES = {
     "Physics & Cosmology": r"\b(providence|cosmos|cosmology|theology|pneuma|fate|determinism|divine|zeus|logos|physics|quantum|entropy|time)\b",
     "Ancient Texts & Figures": r"\b(epictetus|seneca|marcus aurelius|musonius|chrysippus|zeno|cleanthes|hierocles|discourses|enchiridion)\b",
@@ -47,7 +42,6 @@ TAG_RULES = {
 
 
 def reconstruct_abstract(inverted_index: dict) -> str:
-    """Rebuilds readable abstract text from OpenAlex inverted index."""
     if not inverted_index:
         return ""
     word_positions = []
@@ -59,7 +53,6 @@ def reconstruct_abstract(inverted_index: dict) -> str:
 
 
 def auto_tag(text: str) -> list[str]:
-    """Assigns candidate tags based on title and abstract keywords."""
     tags = [
         tag for tag, pattern in TAG_RULES.items()
         if re.search(pattern, text, re.IGNORECASE)
@@ -81,7 +74,6 @@ def save_json(path: str, data: list[dict]) -> None:
 
 
 def fetch_openalex_works(since_date: str) -> list[dict]:
-    """Queries OpenAlex across titles, abstracts, and keywords across all academic domains."""
     base_url = "https://api.openalex.org/works"
     headers = {"User-Agent": f"CoSP-Literature-Tracker/1.0 (mailto:{MAILTO})"}
     seen_ids = set()
@@ -89,7 +81,7 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
 
     for query in SEARCH_QUERIES:
         filter_str = (
-            f"title_abstract_keywords.search:{query},"
+            f"title_and_abstract.search:{query},"
             f"from_publication_date:{since_date},"
             f"type:article|book|book-chapter"
         )
@@ -113,16 +105,17 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
 
             title = work.get("title") or "Untitled"
             abstract = reconstruct_abstract(work.get("abstract_inverted_index"))
-            keywords = " ".join(
-                kw.get("display_name", "") for kw in (work.get("keywords") or [])
-            )
-            combined_text = f"{title} {abstract} {keywords}"
+            primary_loc = work.get("primary_location") or {}
+            source = primary_loc.get("source") or {}
+            venue = source.get("display_name") or "Unknown Venue"
 
-            # Enforce hard Stoic relevance gate on title + abstract + keywords
-            if not REQUIRED_STOIC_ANCHOR.search(combined_text):
+            title_abstract = f"{title} {abstract}"
+            full_check = f"{title_abstract} {venue}"
+
+            if not REQUIRED_STOIC_ANCHOR.search(title_abstract):
                 continue
 
-            if EXCLUDE_TERMS.search(combined_text):
+            if EXCLUDE_TERMS.search(full_check):
                 continue
 
             authors = [
@@ -130,10 +123,6 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
                 for auth in work.get("authorships", [])
                 if auth.get("author", {}).get("display_name")
             ]
-
-            primary_loc = work.get("primary_location") or {}
-            source = primary_loc.get("source") or {}
-            venue = source.get("display_name") or "Unknown Venue"
 
             oa_info = work.get("open_access") or {}
             best_oa = work.get("best_oa_location") or {}
@@ -157,8 +146,9 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
                 "full_text_url": full_text_url,
                 "landing_url": work.get("doi") or oa_id,
                 "abstract": abstract[:1400] + ("..." if len(abstract) > 1400 else ""),
-                "tags": auto_tag(combined_text),
-                "curator_note": "",
+                "tags": auto_tag(title_abstract),
+                "discussion_count": 0,
+                "community_recommended": False,
                 "date_discovered": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             }
             results.append(entry)
@@ -168,18 +158,15 @@ def fetch_openalex_works(since_date: str) -> list[dict]:
 
 def update_database() -> None:
     since_date = (datetime.now(timezone.utc) - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
-
     raw_existing = load_json(RAW_FILE)
-    curated_existing = load_json(CURATED_FILE)
-
-    known_ids = {item["id"] for item in raw_existing} | {item["id"] for item in curated_existing}
+    known_ids = {item["id"] for item in raw_existing}
     fetched = fetch_openalex_works(since_date)
     new_items = [item for item in fetched if item["id"] not in known_ids]
 
     if new_items:
         updated = new_items + raw_existing
         save_json(RAW_FILE, updated)
-        print(f"Added {len(new_items)} new publications. Total raw tracked: {len(updated)}.")
+        print(f"Added {len(new_items)} new publications. Total tracked: {len(updated)}.")
     else:
         print("No new publications found in this window.")
 
