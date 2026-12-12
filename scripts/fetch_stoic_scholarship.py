@@ -75,7 +75,7 @@ def save_json(path: str, data: list[dict]) -> None:
 
 def fetch_openalex_works(since_date: str) -> list[dict]:
     base_url = "https://api.openalex.org/works"
-    headers = {"User-Agent": f"CoSP-Literature-Tracker/1.0 (mailto:{MAILTO})"}
+    headers = {"User-Agent": f"CoSP-Literature-Tracker/1.0 (mailto:{MAILTO})", "Accept-Encoding": "gzip, deflate"}
     seen_ids = set()
     results = []
 
