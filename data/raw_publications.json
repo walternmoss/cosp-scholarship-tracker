@@ -1,5 +1,26 @@
 [
   {
+    "id": "https://openalex.org/W7251331426",
+    "slug": "W7251331426",
+    "doi": "https://doi.org/10.5281/zenodo.25165010",
+    "title": "The Development of Logic",
+    "authors": [
+      "Juan Diego Vicente Gabancho"
+    ],
+    "publication_date": "2026-12-13",
+    "venue": "Zenodo (CERN European Organization for Nuclear Research)",
+    "is_open_access": true,
+    "full_text_url": "https://zenodo.org/records/25165011/files/the_development_of_logic_en_book.pdf",
+    "landing_url": "https://doi.org/10.5281/zenodo.25165010",
+    "abstract": "This book follows logic in a single argument: an inference is worth the form that preserves truth from premises to conclusion, and whoever asserts it must be able to show each step. It begins with the beginnings and the Organon, because arguing becomes an object of study when persuading is distinguished from demonstrating and the syllogism fixes a first checkable form — if every A is B and every B is C, every A is C, whatever the content may be — without the subject-predicate form exhausting relations or the categories being an inventory of the world. It continues with the Megarians and the Stoics, whole propositions governed by connectives — if this, then that; either this or that; not both — and the liar paradox forcing a declaration of levels of language before concluding, with the truth-table conditional not to be confused with the causal promise of speech. It reaches Roman and medieval logic, centuries of supposition, consequence and dialectical obligation inside a school that disputed by rules, where a term does not mean the same in every position and the authority of the text is not proof. It crosses to logic after the Renaissance, the suspicion that the syllogism orders what is already known without discovering anything new, because discovering and justifying are different tasks and an inference can be valid without teaching anything. It passes to mathematical abstracti...",
+    "tags": [
+      "General Stoicism"
+    ],
+    "discussion_count": 0,
+    "community_recommended": false,
+    "date_discovered": "2026-12-15"
+  },
+  {
     "id": "https://openalex.org/W7250230819",
     "slug": "W7250230819",
     "doi": "https://doi.org/10.63822/mtt5wm21",
